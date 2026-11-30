@@ -635,3 +635,16 @@ def test_a_covariance_label_in_a_framed_state_follows_the_global_skill():
     assert moved > 0.01
     # Cov 0.3 over var 0.5: the label moves with the global skill, by beta = 0.6.
     assert after.mu - before.mu == pytest.approx(0.6 * moved, rel=1e-6)
+
+
+def test_response_weight_scales_evidence():
+    est = RaschEstimator()
+    item = Item('q1')
+    full = Response('a', 'q1', Outcome.CORRECT)
+    half = Response('a', 'q1', Outcome.CORRECT, meta={'weight': 0.5})
+    zero = Response('a', 'q1', Outcome.CORRECT, meta={'weight': 0})
+    assert est.observe(est.init(), zero, item) == est.init()
+    s_full = est._likelihood(full, item, 0.0, 1.0)
+    s_half = est._likelihood(half, item, 0.0, 1.0)
+    assert s_half.gradient == pytest.approx(0.5 * s_full.gradient)
+    assert s_half.information == pytest.approx(0.5 * s_full.information)

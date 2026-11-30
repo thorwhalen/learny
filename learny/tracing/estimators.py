@@ -414,6 +414,11 @@ class Estimator(Protocol):
         """
 
 
+def _evidence_weight(response: Response) -> float:
+    """The response's ``meta['weight']`` (default 1): a multiplier on its evidence."""
+    return float(response.meta.get('weight', 1.0))
+
+
 @dataclass
 class RaschEstimator:
     """Online Rasch with a Gaussian posterior. The default estimator.
@@ -436,6 +441,18 @@ class RaschEstimator:
     >>> got_hard = est.observe(est.init(), Response('a', 'h', Outcome.CORRECT), hard)
     >>> got_easy = est.observe(est.init(), Response('a', 'e', Outcome.CORRECT), easy)
     >>> got_hard['global']['mu'] > got_easy['global']['mu']
+    True
+
+    ``meta['weight']`` scales a response's evidence (default 1), e.g. to down-weight a
+    retry of an item already seen. Weight 0 logs the response without moving the state;
+    weight 0.5 moves it less than a full-weight response, in the same direction:
+
+    >>> def mu(w):
+    ...     r = Response('a', 'q1', Outcome.CORRECT, meta={'weight': w})
+    ...     return est.observe(est.init(), r, item)['global']['mu']
+    >>> mu(0) == est.init()['global']['mu']
+    True
+    >>> 0 < mu(0.5) < mu(1)
     True
 
     A blank that the student never reached is not evidence, and changes nothing:
@@ -659,19 +676,25 @@ class RaschEstimator:
     # -- the update ----------------------------------------------------------------
 
     def _target(self, response: Response) -> tuple[float, float] | None:
-        """``(target, weight)`` for a response, or ``None`` to make no update."""
+        """``(target, weight)`` for a response, or ``None`` to make no update.
+
+        A response's ``meta['weight']`` multiplies its evidence; 0 makes no update.
+        """
+        scale = _evidence_weight(response)
+        if scale <= 0:
+            return None
         outcome = response.outcome
         if outcome is Outcome.CORRECT:
-            return 1.0, 1.0
+            return 1.0, scale
         if outcome is Outcome.WRONG:
-            return 0.0, 1.0
+            return 0.0, scale
         if response.meta.get(META_NOT_REACHED):
             return None  # the clock ran out; not evidence about the student
         if self.abstain_weight <= 0:
             return None
         # An interior blank is a decision not to answer: a soft observation at the
         # guessing rate, never a wrong answer.
-        return self._guess(response), self.abstain_weight
+        return self._guess(response), self.abstain_weight * scale
 
     def _guess(self, response: Response) -> float:
         """The chance rate for this response: its own, from ``meta``, else the model's."""
