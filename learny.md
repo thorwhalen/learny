@@ -1,4 +1,4 @@
-> built 2026-11-30 22:04 UTC from e9ae0dc (main) · learny 0.0.1. Details: build_info.json
+> built 2026-11-30 22:17 UTC from 81f6968 (main) · learny 0.0.1. Details: build_info.json
 
 # index.html.md
 
@@ -2905,8 +2905,8 @@ ValueError: Response 'q': a skipped response has no score (got score=0)
 **A choice game** (the learner picks among options shown) writes its facts into
 `meta` under the names in `CHOICE_META_KEYS`: `shown` (option ids in display
 order), `chosen` (the pick), `rt_ms` (response time), `prompt` and `answer`
-(the sides shown and asked for), `pattern` (`'M1'`…), `guess`, `spec` and
-`session`. [`guess_of()`](_autosummary/learny.tracing.html.md#learny.tracing.guess_of) reads the guess rate from them and [`confusions()`](_autosummary/learny.tracing.html.md#learny.tracing.confusions)
+(the sides shown and asked for), `pattern` (`'M1'`…), `guess`, `spec`,
+`session`, `variants` and `replays` (audio prompts). [`guess_of()`](_autosummary/learny.tracing.html.md#learny.tracing.guess_of) reads the guess rate from them and [`confusions()`](_autosummary/learny.tracing.html.md#learny.tracing.confusions)
 the wrong picks. Other keys are allowed and kept as they are.
 
 ```pycon
@@ -3988,6 +3988,8 @@ the log records what happened.
 | [`META_SESSION`](_autosummary/learny.tracing.records.html.md#learny.tracing.records.META_SESSION)        | The id of the sitting this response belongs to.                                                                                                                                            |
 | [`META_TIMED_OUT`](_autosummary/learny.tracing.records.html.md#learny.tracing.records.META_TIMED_OUT)      | the learner saw the item and did not answer in time (unlike `not_reached`, an item never shown at all).                                                                                    |
 | [`META_CREDIT`](_autosummary/learny.tracing.records.html.md#learny.tracing.records.META_CREDIT)         | Partial credit in `[0, 1]` a wrong pick earned for being close (a near-homophone, a look-alike).                                                                                           |
+| [`META_VARIANTS`](_autosummary/learny.tracing.records.html.md#learny.tracing.records.META_VARIANTS)       | which realisation of an item was shown when an item has several (several recordings of one word, several clips of one chord progression).                                                  |
+| [`META_REPLAYS`](_autosummary/learny.tracing.records.html.md#learny.tracing.records.META_REPLAYS)        | How many times the learner replayed the prompt before answering (a cost signal next to `rt_ms`).                                                                                           |
 | [`META_NOT_REACHED`](_autosummary/learny.tracing.records.html.md#learny.tracing.records.META_NOT_REACHED)    | Set by [`mark_not_reached()`](_autosummary/learny.tracing.estimators.html.md#learny.tracing.estimators.mark_not_reached) on a blank the clock ran out before: not evidence about the student. |
 | [`CHOICE_META_KEYS`](_autosummary/learny.tracing.records.html.md#learny.tracing.records.CHOICE_META_KEYS)    | Every meta key a choice game writes, in the order above.                                                                                                                                   |
 | [`GUESS_IS_ONE_OVER_K`](_autosummary/learny.tracing.records.html.md#learny.tracing.records.GUESS_IS_ONE_OVER_K) | one correct option among k (M1), one correct target among k (M4).                                                                                                                          |
@@ -4007,7 +4009,7 @@ the log records what happened.
 | [`Item`](_autosummary/learny.tracing.records.html.md#learny.tracing.records.Item)(id[, labels, difficulty, meta])              | A question, with the skill labels it exercises and its observed difficulty. |
 | [`Response`](_autosummary/learny.tracing.records.html.md#learny.tracing.records.Response)(student, item, outcome[, at, meta, ...]) | One student meeting one item, once.                                         |
 
-### learny.tracing.records.CHOICE_META_KEYS *= ('shown', 'chosen', 'rt_ms', 'prompt', 'answer', 'pattern', 'guess', 'spec', 'session', 'timed_out', 'credit')*
+### learny.tracing.records.CHOICE_META_KEYS *= ('shown', 'chosen', 'rt_ms', 'prompt', 'answer', 'pattern', 'guess', 'spec', 'session', 'timed_out', 'credit', 'variants', 'replays')*
 
 Every meta key a choice game writes, in the order above.
 
@@ -4086,6 +4088,11 @@ out before: not evidence about the student. Any game may write it, not only choi
 
 The side(s) of the item shown as the prompt (`'fr.text'`, `['zh.hanzi']`…).
 
+### learny.tracing.records.META_REPLAYS *= 'replays'*
+
+How many times the learner replayed the prompt before answering (a cost signal next to
+`rt_ms`).
+
 ### learny.tracing.records.META_RT_MS *= 'rt_ms'*
 
 Response time, in milliseconds.
@@ -4110,6 +4117,15 @@ and did not answer in time (unlike `not_reached`, an item never shown at all).
 
 * **Type:**
   True when the round’s clock ran out while it was on screen
+
+### learny.tracing.records.META_VARIANTS *= 'variants'*
+
+which realisation of an item was shown when an item has several
+(several recordings of one word, several clips of one chord progression). Lets a model
+or scheduler separate “knows the item” from “knows this one recording”.
+
+* **Type:**
+  `{item: variant_id}`
 
 ### *class* learny.tracing.records.Outcome(\*values)
 
@@ -4182,8 +4198,8 @@ ValueError: Response 'q': a skipped response has no score (got score=0)
 **A choice game** (the learner picks among options shown) writes its facts into
 `meta` under the names in [`CHOICE_META_KEYS`](_autosummary/learny.tracing.records.html.md#learny.tracing.records.CHOICE_META_KEYS): `shown` (option ids in display
 order), `chosen` (the pick), `rt_ms` (response time), `prompt` and `answer`
-(the sides shown and asked for), `pattern` (`'M1'`…), `guess`, `spec` and
-`session`. [`guess_of()`](_autosummary/learny.tracing.records.html.md#learny.tracing.records.guess_of) reads the guess rate from them and [`confusions()`](_autosummary/learny.tracing.records.html.md#learny.tracing.records.confusions)
+(the sides shown and asked for), `pattern` (`'M1'`…), `guess`, `spec`,
+`session`, `variants` and `replays` (audio prompts). [`guess_of()`](_autosummary/learny.tracing.records.html.md#learny.tracing.records.guess_of) reads the guess rate from them and [`confusions()`](_autosummary/learny.tracing.records.html.md#learny.tracing.records.confusions)
 the wrong picks. Other keys are allowed and kept as they are.
 
 ```pycon
@@ -4444,7 +4460,7 @@ The default response log, under `~/.local/share/learny/responses/`.
 
 # About this build
 
-This documentation was built on **2026-11-30 22:04 UTC** from commit <a href="https://github.com/thorwhalen/learny/commit/e9ae0dc9fd89b045b529c63e6d3f06830188c5ef"><code>e9ae0dc</code></a> on branch <code>main</code>, for **learny 0.0.1** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-11-30 22:17 UTC** from commit <a href="https://github.com/thorwhalen/learny/commit/81f69689782d36c989d4354667059b1f885c475c"><code>81f6968</code></a> on branch <code>main</code>, for **learny 0.0.1** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -4453,7 +4469,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                          |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/learny/commit/e9ae0dc9fd89b045b529c63e6d3f06830188c5ef"><code>e9ae0dc9fd89b045b529c63e6d3f06830188c5ef</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/learny/commit/81f69689782d36c989d4354667059b1f885c475c"><code>81f69689782d36c989d4354667059b1f885c475c</code></a> |
 | Branch              | <code>main</code>                                                                                                                                        |
 | Tags at this commit | none                                                                                                                                                     |
 | Working tree        | clean                                                                                                                                                    |
@@ -4464,9 +4480,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/learny</code>                                                             |
-| Run          | <a href="https://github.com/thorwhalen/learny/actions/runs/46522869393">46522869393</a>    |
+| Run          | <a href="https://github.com/thorwhalen/learny/actions/runs/46524971054">46524971054</a>    |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>e9ae0dc9fd89b045b529c63e6d3f06830188c5ef</code> (in the history of the built commit) |
+| Event commit | <code>81f69689782d36c989d4354667059b1f885c475c</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -4497,7 +4513,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ```bash
 git clone https://github.com/thorwhalen/learny && cd learny
-git checkout e9ae0dc9fd89b045b529c63e6d3f06830188c5ef
+git checkout 81f69689782d36c989d4354667059b1f885c475c
 pip install "epythet==0.2.25"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

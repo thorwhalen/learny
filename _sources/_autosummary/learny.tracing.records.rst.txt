@@ -20,6 +20,8 @@ learny.tracing.records
       META_SESSION
       META_TIMED_OUT
       META_CREDIT
+      META_VARIANTS
+      META_REPLAYS
       META_NOT_REACHED
       CHOICE_META_KEYS
       GUESS_IS_ONE_OVER_K

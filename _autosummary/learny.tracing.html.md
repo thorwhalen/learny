@@ -1030,8 +1030,8 @@ ValueError: Response 'q': a skipped response has no score (got score=0)
 **A choice game** (the learner picks among options shown) writes its facts into
 `meta` under the names in `CHOICE_META_KEYS`: `shown` (option ids in display
 order), `chosen` (the pick), `rt_ms` (response time), `prompt` and `answer`
-(the sides shown and asked for), `pattern` (`'M1'`…), `guess`, `spec` and
-`session`. [`guess_of()`](#learny.tracing.guess_of) reads the guess rate from them and [`confusions()`](#learny.tracing.confusions)
+(the sides shown and asked for), `pattern` (`'M1'`…), `guess`, `spec`,
+`session`, `variants` and `replays` (audio prompts). [`guess_of()`](#learny.tracing.guess_of) reads the guess rate from them and [`confusions()`](#learny.tracing.confusions)
 the wrong picks. Other keys are allowed and kept as they are.
 
 ```pycon

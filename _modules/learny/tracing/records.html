@@ -758,6 +758,8 @@ window.runMermaid = runMermaid;</script>
     <span class="s2">"META_NOT_REACHED"</span><span class="p">,</span>
     <span class="s2">"META_TIMED_OUT"</span><span class="p">,</span>
     <span class="s2">"META_CREDIT"</span><span class="p">,</span>
+    <span class="s2">"META_VARIANTS"</span><span class="p">,</span>
+    <span class="s2">"META_REPLAYS"</span><span class="p">,</span>
     <span class="s2">"credit_of"</span><span class="p">,</span>
     <span class="s2">"guess_of"</span><span class="p">,</span>
     <span class="s2">"confusions"</span><span class="p">,</span>
@@ -925,8 +927,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    **A choice game** (the learner picks among options shown) writes its facts into</span>
 <span class="sd">    ``meta`` under the names in :data:`CHOICE_META_KEYS`: ``shown`` (option ids in display</span>
 <span class="sd">    order), ``chosen`` (the pick), ``rt_ms`` (response time), ``prompt`` and ``answer``</span>
-<span class="sd">    (the sides shown and asked for), ``pattern`` (``'M1'``...), ``guess``, ``spec`` and</span>
-<span class="sd">    ``session``. :func:`guess_of` reads the guess rate from them and :func:`confusions`</span>
+<span class="sd">    (the sides shown and asked for), ``pattern`` (``'M1'``...), ``guess``, ``spec``,</span>
+<span class="sd">    ``session``, ``variants`` and ``replays`` (audio prompts). :func:`guess_of` reads the guess rate from them and :func:`confusions`</span>
 <span class="sd">    the wrong picks. Other keys are allowed and kept as they are.</span>
 
 <span class="sd">    &gt;&gt;&gt; r = Response("ada", "ni", "wrong", meta={"shown": ["ni", "wo", "ta"], "chosen": "wo",</span>
@@ -1035,6 +1037,13 @@ window.runMermaid = runMermaid;</script>
 <span class="c1">#: look-alike). For schedulers and distractor weighting only: the learner model reads the</span>
 <span class="c1">#: ordered ``score``, not this. Defaults to ``score / max_score`` (see :func:`credit_of`).</span>
 <span class="n">META_CREDIT</span> <span class="o">=</span> <span class="s2">"credit"</span>
+<span class="c1">#: ``{item: variant_id}``: which realisation of an item was shown when an item has several</span>
+<span class="c1">#: (several recordings of one word, several clips of one chord progression). Lets a model</span>
+<span class="c1">#: or scheduler separate "knows the item" from "knows this one recording".</span>
+<span class="n">META_VARIANTS</span> <span class="o">=</span> <span class="s2">"variants"</span>
+<span class="c1">#: How many times the learner replayed the prompt before answering (a cost signal next to</span>
+<span class="c1">#: ``rt_ms``).</span>
+<span class="n">META_REPLAYS</span> <span class="o">=</span> <span class="s2">"replays"</span>
 
 <span class="c1">#: Set by :func:`~learny.tracing.estimators.mark_not_reached` on a blank the clock ran</span>
 <span class="c1">#: out before: not evidence about the student. Any game may write it, not only choice games.</span>
@@ -1053,6 +1062,8 @@ window.runMermaid = runMermaid;</script>
     <span class="n">META_SESSION</span><span class="p">,</span>
     <span class="n">META_TIMED_OUT</span><span class="p">,</span>
     <span class="n">META_CREDIT</span><span class="p">,</span>
+    <span class="n">META_VARIANTS</span><span class="p">,</span>
+    <span class="n">META_REPLAYS</span><span class="p">,</span>
 <span class="p">)</span>
 
 <span class="c1">#: Patterns whose chance rate is one over the number of options shown: one correct</span>

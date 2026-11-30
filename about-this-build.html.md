@@ -2,7 +2,7 @@
 
 # About this build
 
-This documentation was built on **2026-11-30 22:04 UTC** from commit <a href="https://github.com/thorwhalen/learny/commit/e9ae0dc9fd89b045b529c63e6d3f06830188c5ef"><code>e9ae0dc</code></a> on branch <code>main</code>, for **learny 0.0.1** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-11-30 22:17 UTC** from commit <a href="https://github.com/thorwhalen/learny/commit/81f69689782d36c989d4354667059b1f885c475c"><code>81f6968</code></a> on branch <code>main</code>, for **learny 0.0.1** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -11,7 +11,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                          |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/learny/commit/e9ae0dc9fd89b045b529c63e6d3f06830188c5ef"><code>e9ae0dc9fd89b045b529c63e6d3f06830188c5ef</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/learny/commit/81f69689782d36c989d4354667059b1f885c475c"><code>81f69689782d36c989d4354667059b1f885c475c</code></a> |
 | Branch              | <code>main</code>                                                                                                                                        |
 | Tags at this commit | none                                                                                                                                                     |
 | Working tree        | clean                                                                                                                                                    |
@@ -22,9 +22,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/learny</code>                                                             |
-| Run          | <a href="https://github.com/thorwhalen/learny/actions/runs/46522869393">46522869393</a>    |
+| Run          | <a href="https://github.com/thorwhalen/learny/actions/runs/46524971054">46524971054</a>    |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>e9ae0dc9fd89b045b529c63e6d3f06830188c5ef</code> (in the history of the built commit) |
+| Event commit | <code>81f69689782d36c989d4354667059b1f885c475c</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -55,7 +55,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ```bash
 git clone https://github.com/thorwhalen/learny && cd learny
-git checkout e9ae0dc9fd89b045b529c63e6d3f06830188c5ef
+git checkout 81f69689782d36c989d4354667059b1f885c475c
 pip install "epythet==0.2.25"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
