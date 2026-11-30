@@ -646,5 +646,5 @@ def test_response_weight_scales_evidence():
     assert est.observe(est.init(), zero, item) == est.init()
     s_full = est._likelihood(full, item, 0.0, 1.0)
     s_half = est._likelihood(half, item, 0.0, 1.0)
-    assert s_half.score == pytest.approx(0.5 * s_full.score)
-    assert s_half.info == pytest.approx(0.5 * s_full.info)
+    assert s_half.gradient == pytest.approx(0.5 * s_full.gradient)
+    assert s_half.information == pytest.approx(0.5 * s_full.information)
