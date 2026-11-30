@@ -1,4 +1,4 @@
-> built 2026-11-25 18:12 UTC from c5954ff (main) · learny 0.0.1. Details: build_info.json
+> built 2026-11-30 22:04 UTC from e9ae0dc (main) · learny 0.0.1. Details: build_info.json
 
 # index.html.md
 
@@ -1564,6 +1564,20 @@ which is the property a plain success/failure count cannot have:
 True
 ```
 
+`meta['weight']` scales a response’s evidence (default 1), e.g. to down-weight a
+retry of an item already seen. Weight 0 logs the response without moving the state;
+weight 0.5 moves it less than a full-weight response, in the same direction:
+
+```pycon
+>>> def mu(w):
+...     r = Response('a', 'q1', Outcome.CORRECT, meta={'weight': w})
+...     return est.observe(est.init(), r, item)['global']['mu']
+>>> mu(0) == est.init()['global']['mu']
+True
+>>> 0 < mu(0.5) < mu(1)
+True
+```
+
 A blank that the student never reached is not evidence, and changes nothing:
 
 ```pycon
@@ -2686,6 +2700,20 @@ which is the property a plain success/failure count cannot have:
 >>> got_hard = est.observe(est.init(), Response('a', 'h', Outcome.CORRECT), hard)
 >>> got_easy = est.observe(est.init(), Response('a', 'e', Outcome.CORRECT), easy)
 >>> got_hard['global']['mu'] > got_easy['global']['mu']
+True
+```
+
+`meta['weight']` scales a response’s evidence (default 1), e.g. to down-weight a
+retry of an item already seen. Weight 0 logs the response without moving the state;
+weight 0.5 moves it less than a full-weight response, in the same direction:
+
+```pycon
+>>> def mu(w):
+...     r = Response('a', 'q1', Outcome.CORRECT, meta={'weight': w})
+...     return est.observe(est.init(), r, item)['global']['mu']
+>>> mu(0) == est.init()['global']['mu']
+True
+>>> 0 < mu(0.5) < mu(1)
 True
 ```
 
@@ -4416,7 +4444,7 @@ The default response log, under `~/.local/share/learny/responses/`.
 
 # About this build
 
-This documentation was built on **2026-11-25 18:12 UTC** from commit <a href="https://github.com/thorwhalen/learny/commit/c5954ffc36dfcba99d84021249686551302d74f1"><code>c5954ff</code></a> on branch <code>main</code>, for **learny 0.0.1** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-11-30 22:04 UTC** from commit <a href="https://github.com/thorwhalen/learny/commit/e9ae0dc9fd89b045b529c63e6d3f06830188c5ef"><code>e9ae0dc</code></a> on branch <code>main</code>, for **learny 0.0.1** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -4425,7 +4453,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                          |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/learny/commit/c5954ffc36dfcba99d84021249686551302d74f1"><code>c5954ffc36dfcba99d84021249686551302d74f1</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/learny/commit/e9ae0dc9fd89b045b529c63e6d3f06830188c5ef"><code>e9ae0dc9fd89b045b529c63e6d3f06830188c5ef</code></a> |
 | Branch              | <code>main</code>                                                                                                                                        |
 | Tags at this commit | none                                                                                                                                                     |
 | Working tree        | clean                                                                                                                                                    |
@@ -4436,9 +4464,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/learny</code>                                                             |
-| Run          | <a href="https://github.com/thorwhalen/learny/actions/runs/45672296899">45672296899</a>    |
+| Run          | <a href="https://github.com/thorwhalen/learny/actions/runs/46522869393">46522869393</a>    |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>c5954ffc36dfcba99d84021249686551302d74f1</code> (in the history of the built commit) |
+| Event commit | <code>e9ae0dc9fd89b045b529c63e6d3f06830188c5ef</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -4469,7 +4497,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ```bash
 git clone https://github.com/thorwhalen/learny && cd learny
-git checkout c5954ffc36dfcba99d84021249686551302d74f1
+git checkout e9ae0dc9fd89b045b529c63e6d3f06830188c5ef
 pip install "epythet==0.2.25"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

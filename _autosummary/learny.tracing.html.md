@@ -828,6 +828,20 @@ which is the property a plain success/failure count cannot have:
 True
 ```
 
+`meta['weight']` scales a response’s evidence (default 1), e.g. to down-weight a
+retry of an item already seen. Weight 0 logs the response without moving the state;
+weight 0.5 moves it less than a full-weight response, in the same direction:
+
+```pycon
+>>> def mu(w):
+...     r = Response('a', 'q1', Outcome.CORRECT, meta={'weight': w})
+...     return est.observe(est.init(), r, item)['global']['mu']
+>>> mu(0) == est.init()['global']['mu']
+True
+>>> 0 < mu(0.5) < mu(1)
+True
+```
+
 A blank that the student never reached is not evidence, and changes nothing:
 
 ```pycon

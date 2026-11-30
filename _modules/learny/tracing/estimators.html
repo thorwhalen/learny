@@ -1167,6 +1167,11 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_evidence_weight</span><span class="p">(</span><span class="n">response</span><span class="p">:</span> <span class="n">Response</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The response's ``meta['weight']`` (default 1): a multiplier on its evidence."""</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">meta</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'weight'</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">))</span>
+
+
 <div class="viewcode-block" id="RaschEstimator">
 <a class="viewcode-back" href="../../../_autosummary/learny.tracing.estimators.html#learny.tracing.RaschEstimator">[docs]</a>
 <span class="nd">@dataclass</span>
@@ -1191,6 +1196,18 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    &gt;&gt;&gt; got_hard = est.observe(est.init(), Response('a', 'h', Outcome.CORRECT), hard)</span>
 <span class="sd">    &gt;&gt;&gt; got_easy = est.observe(est.init(), Response('a', 'e', Outcome.CORRECT), easy)</span>
 <span class="sd">    &gt;&gt;&gt; got_hard['global']['mu'] &gt; got_easy['global']['mu']</span>
+<span class="sd">    True</span>
+
+<span class="sd">    ``meta['weight']`` scales a response's evidence (default 1), e.g. to down-weight a</span>
+<span class="sd">    retry of an item already seen. Weight 0 logs the response without moving the state;</span>
+<span class="sd">    weight 0.5 moves it less than a full-weight response, in the same direction:</span>
+
+<span class="sd">    &gt;&gt;&gt; def mu(w):</span>
+<span class="sd">    ...     r = Response('a', 'q1', Outcome.CORRECT, meta={'weight': w})</span>
+<span class="sd">    ...     return est.observe(est.init(), r, item)['global']['mu']</span>
+<span class="sd">    &gt;&gt;&gt; mu(0) == est.init()['global']['mu']</span>
+<span class="sd">    True</span>
+<span class="sd">    &gt;&gt;&gt; 0 &lt; mu(0.5) &lt; mu(1)</span>
 <span class="sd">    True</span>
 
 <span class="sd">    A blank that the student never reached is not evidence, and changes nothing:</span>
@@ -1420,19 +1437,25 @@ window.runMermaid = runMermaid;</script>
     <span class="c1"># -- the update ----------------------------------------------------------------</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_target</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">response</span><span class="p">:</span> <span class="n">Response</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""``(target, weight)`` for a response, or ``None`` to make no update."""</span>
+<span class="w">        </span><span class="sd">"""``(target, weight)`` for a response, or ``None`` to make no update.</span>
+
+<span class="sd">        A response's ``meta['weight']`` multiplies its evidence; 0 makes no update.</span>
+<span class="sd">        """</span>
+        <span class="n">scale</span> <span class="o">=</span> <span class="n">_evidence_weight</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">scale</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
         <span class="n">outcome</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">outcome</span>
         <span class="k">if</span> <span class="n">outcome</span> <span class="ow">is</span> <span class="n">Outcome</span><span class="o">.</span><span class="n">CORRECT</span><span class="p">:</span>
-            <span class="k">return</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span>
+            <span class="k">return</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">scale</span>
         <span class="k">if</span> <span class="n">outcome</span> <span class="ow">is</span> <span class="n">Outcome</span><span class="o">.</span><span class="n">WRONG</span><span class="p">:</span>
-            <span class="k">return</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span>
+            <span class="k">return</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">scale</span>
         <span class="k">if</span> <span class="n">response</span><span class="o">.</span><span class="n">meta</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">META_NOT_REACHED</span><span class="p">):</span>
             <span class="k">return</span> <span class="kc">None</span>  <span class="c1"># the clock ran out; not evidence about the student</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">abstain_weight</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
         <span class="c1"># An interior blank is a decision not to answer: a soft observation at the</span>
         <span class="c1"># guessing rate, never a wrong answer.</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_guess</span><span class="p">(</span><span class="n">response</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">abstain_weight</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_guess</span><span class="p">(</span><span class="n">response</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">abstain_weight</span> <span class="o">*</span> <span class="n">scale</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_guess</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">response</span><span class="p">:</span> <span class="n">Response</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""The chance rate for this response: its own, from ``meta``, else the model's."""</span>

@@ -1437,6 +1437,18 @@ which is the property a plain success/failure count cannot have:</p>
 <span class="go">True</span>
 </pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">meta['weight']</span></code> scales a response’s evidence (default 1), e.g. to down-weight a
+retry of an item already seen. Weight 0 logs the response without moving the state;
+weight 0.5 moves it less than a full-weight response, in the same direction:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">mu</span><span class="p">(</span><span class="n">w</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">r</span> <span class="o">=</span> <span class="n">Response</span><span class="p">(</span><span class="s1">'a'</span><span class="p">,</span> <span class="s1">'q1'</span><span class="p">,</span> <span class="n">Outcome</span><span class="o">.</span><span class="n">CORRECT</span><span class="p">,</span> <span class="n">meta</span><span class="o">=</span><span class="p">{</span><span class="s1">'weight'</span><span class="p">:</span> <span class="n">w</span><span class="p">})</span>
+<span class="gp">... </span>    <span class="k">return</span> <span class="n">est</span><span class="o">.</span><span class="n">observe</span><span class="p">(</span><span class="n">est</span><span class="o">.</span><span class="n">init</span><span class="p">(),</span> <span class="n">r</span><span class="p">,</span> <span class="n">item</span><span class="p">)[</span><span class="s1">'global'</span><span class="p">][</span><span class="s1">'mu'</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">mu</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">==</span> <span class="n">est</span><span class="o">.</span><span class="n">init</span><span class="p">()[</span><span class="s1">'global'</span><span class="p">][</span><span class="s1">'mu'</span><span class="p">]</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="mi">0</span> <span class="o">&lt;</span> <span class="n">mu</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">mu</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
 <p>A blank that the student never reached is not evidence, and changes nothing:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">blank</span> <span class="o">=</span> <span class="n">Response</span><span class="p">(</span><span class="s1">'a'</span><span class="p">,</span> <span class="s1">'q1'</span><span class="p">,</span> <span class="n">Outcome</span><span class="o">.</span><span class="n">SKIPPED</span><span class="p">,</span> <span class="n">meta</span><span class="o">=</span><span class="p">{</span><span class="s1">'not_reached'</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">est</span><span class="o">.</span><span class="n">observe</span><span class="p">(</span><span class="n">est</span><span class="o">.</span><span class="n">init</span><span class="p">(),</span> <span class="n">blank</span><span class="p">,</span> <span class="n">item</span><span class="p">)</span> <span class="o">==</span> <span class="n">est</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
