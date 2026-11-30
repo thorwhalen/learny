@@ -364,3 +364,26 @@ class TestAttemptFeatures:
         for anchor in ("location", "exact"):
             v = fit(log, items=anchored, anchor=anchor).attempt_weights()["n_decoys"]
             assert v.mean > 2 * v.sd, anchor
+
+
+class TestCredible:
+    def test_a_real_feature_is_credible_and_noise_is_not(self):
+        bank, _, log = _world()
+        got = fit(log, items=bank).credible()
+        assert "length" in got.weights and "noise" not in got.weights
+        assert got.bound > 1.0  # corrected upward for the several features tested
+
+    def test_the_bound_grows_with_the_number_of_features(self):
+        fd = fit(_world()[2], items=_world()[0])
+        assert fd.credible(multiplicity="none").bound == 1.0
+        assert fd.credible().bound > fd.credible(multiplicity="none").bound
+        assert fd.credible(direction="either").bound >= fd.credible().bound
+
+    def test_empty_result_says_why(self):
+        got = fit(_world()[2], items=_world()[0]).credible(credible_below=50.0)
+        assert not got.weights and "no weight clears" in got.reason
+
+    def test_bad_arguments_are_refused(self):
+        fd = fit(_world()[2], items=_world()[0])
+        with pytest.raises(ValueError):
+            fd.credible(direction="up")
