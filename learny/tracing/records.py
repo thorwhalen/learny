@@ -44,6 +44,8 @@ __all__ = [
     "META_NOT_REACHED",
     "META_TIMED_OUT",
     "META_CREDIT",
+    "META_VARIANTS",
+    "META_REPLAYS",
     "credit_of",
     "guess_of",
     "confusions",
@@ -203,8 +205,8 @@ class Response:
     **A choice game** (the learner picks among options shown) writes its facts into
     ``meta`` under the names in :data:`CHOICE_META_KEYS`: ``shown`` (option ids in display
     order), ``chosen`` (the pick), ``rt_ms`` (response time), ``prompt`` and ``answer``
-    (the sides shown and asked for), ``pattern`` (``'M1'``...), ``guess``, ``spec`` and
-    ``session``. :func:`guess_of` reads the guess rate from them and :func:`confusions`
+    (the sides shown and asked for), ``pattern`` (``'M1'``...), ``guess``, ``spec``,
+    ``session``, ``variants`` and ``replays`` (audio prompts). :func:`guess_of` reads the guess rate from them and :func:`confusions`
     the wrong picks. Other keys are allowed and kept as they are.
 
     >>> r = Response("ada", "ni", "wrong", meta={"shown": ["ni", "wo", "ta"], "chosen": "wo",
@@ -306,6 +308,13 @@ META_TIMED_OUT = "timed_out"
 #: look-alike). For schedulers and distractor weighting only: the learner model reads the
 #: ordered ``score``, not this. Defaults to ``score / max_score`` (see :func:`credit_of`).
 META_CREDIT = "credit"
+#: ``{item: variant_id}``: which realisation of an item was shown when an item has several
+#: (several recordings of one word, several clips of one chord progression). Lets a model
+#: or scheduler separate "knows the item" from "knows this one recording".
+META_VARIANTS = "variants"
+#: How many times the learner replayed the prompt before answering (a cost signal next to
+#: ``rt_ms``).
+META_REPLAYS = "replays"
 
 #: Set by :func:`~learny.tracing.estimators.mark_not_reached` on a blank the clock ran
 #: out before: not evidence about the student. Any game may write it, not only choice games.
@@ -324,6 +333,8 @@ CHOICE_META_KEYS = (
     META_SESSION,
     META_TIMED_OUT,
     META_CREDIT,
+    META_VARIANTS,
+    META_REPLAYS,
 )
 
 #: Patterns whose chance rate is one over the number of options shown: one correct
