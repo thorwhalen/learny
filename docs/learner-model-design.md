@@ -259,6 +259,14 @@ Step 2 of #32. With a population, some items' ratings are sharper than others, w
 
 Built: `LearnerModel.calibration()` / `diagnostics.calibration()` replays the log prequentially — each prediction is made from the state before its own response — and reports log loss against the know-only-the-base-rate baseline, Brier score, expected calibration error and a reliability table. Each student is replayed alone, exactly as in live use; only the scored pairs are pooled. Ordered scores have their own report, `score_calibration()` (decision 11).
 
+## Repeated responses to one item
+
+When a learner meets the same item again (a retry after seeing the solution, a drill over earlier misses), the later response is not locally independent of the first: it measures recall of that item as much as ability on its labels.
+
+- **Recommended default.** Only an item's first exposure informs ability. Later attempts feed scheduling and a separate relearning measure. Log them with `meta['weight'] = 0`: the response enters the append-only log and moves nothing in `RaschEstimator`.
+- **Down-weighting.** `meta['weight']` multiplies a response's evidence in the update (default 1). A retry at 0.5 counts half; the arithmetic is the same as the half-weight path used for interior blanks (`abstain_weight`).
+- **Alternative: count every attempt.** Keep the weight at 1 and give each response per-attempt features such as `retry` or `after_miss`, passed to `fit_feature_difficulty(attempt_features=...)`, which then also measures the size of the retry effect.
+
 ## Data, and the line it does not cross
 
 `learny` is a **public** repository. Per-student responses are personal data, and the first consumers' learners include children.
