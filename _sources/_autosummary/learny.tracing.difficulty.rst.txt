@@ -16,6 +16,7 @@ learny.tracing.difficulty
 
    .. autosummary::
    
+      Credible
       Estimate
       FeatureDifficulty
    

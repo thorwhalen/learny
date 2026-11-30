@@ -541,10 +541,13 @@ lets the estimator be replaced later without a data migration, and it is why
 <tr class="row-odd"><td><p><a class="reference internal" href="#learny.tracing.Comparison" title="learny.tracing.Comparison"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Comparison</span></code></a>(n, n_students, losses, se, best, ...)</p></td>
 <td><p>Prequential log loss of several candidate estimators on the same log.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#learny.tracing.FeatureDifficulty" title="learny.tracing.FeatureDifficulty"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FeatureDifficulty</span></code></a>(names, center, scale, ...)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#learny.tracing.Credible" title="learny.tracing.Credible"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Credible</span></code></a>(weights, bound[, reason])</p></td>
+<td><p>The feature weights that are credible as a set (see <a class="reference internal" href="#learny.tracing.FeatureDifficulty.credible" title="learny.tracing.FeatureDifficulty.credible"><code class="xref py py-meth docutils literal notranslate"><span class="pre">FeatureDifficulty.credible()</span></code></a>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#learny.tracing.FeatureDifficulty" title="learny.tracing.FeatureDifficulty"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FeatureDifficulty</span></code></a>(names, center, scale, ...)</p></td>
 <td><p>A fitted explanatory difficulty model; see <a class="reference internal" href="#learny.tracing.fit_feature_difficulty" title="learny.tracing.fit_feature_difficulty"><code class="xref py py-func docutils literal notranslate"><span class="pre">fit_feature_difficulty()</span></code></a>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#learny.tracing.Estimate" title="learny.tracing.Estimate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Estimate</span></code></a>(mean, sd)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#learny.tracing.Estimate" title="learny.tracing.Estimate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Estimate</span></code></a>(mean, sd)</p></td>
 <td><p>A posterior mean and standard deviation, on the logit scale.</p></td>
 </tr>
 </tbody>
@@ -616,6 +619,35 @@ default, the simplest) unless the log says clearly otherwise. Short histories ma
 prequential loss favour sharper forecasts than the truth (#32); this is the guard.</p>
 <dl class="field-list simple">
 </dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="learny.tracing.Credible">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">learny.tracing.</span></span><span class="sig-name descname"><span class="pre">Credible</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">weights</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bound</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reason</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/learny/tracing/difficulty.html#Credible"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#learny.tracing.Credible" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.NamedTuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">NamedTuple</span></code></a></p>
+<p>The feature weights that are credible as a set (see <a class="reference internal" href="#learny.tracing.FeatureDifficulty.credible" title="learny.tracing.FeatureDifficulty.credible"><code class="xref py py-meth docutils literal notranslate"><span class="pre">FeatureDifficulty.credible()</span></code></a>).</p>
+<p><code class="docutils literal notranslate"><span class="pre">weights</span></code> holds the weights past <code class="docutils literal notranslate"><span class="pre">bound</span></code> posterior sds, strongest first; <code class="docutils literal notranslate"><span class="pre">bound</span></code>
+is the z they had to clear; <code class="docutils literal notranslate"><span class="pre">reason</span></code> says why <code class="docutils literal notranslate"><span class="pre">weights</span></code> is empty, else <code class="docutils literal notranslate"><span class="pre">''</span></code>.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="learny.tracing.Credible.bound">
+<span class="sig-name descname"><span class="pre">bound</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#learny.tracing.Credible.bound" title="Link to this definition">#</a></dt>
+<dd><p>Alias for field number 1</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="learny.tracing.Credible.reason">
+<span class="sig-name descname"><span class="pre">reason</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#learny.tracing.Credible.reason" title="Link to this definition">#</a></dt>
+<dd><p>Alias for field number 2</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="learny.tracing.Credible.weights">
+<span class="sig-name descname"><span class="pre">weights</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="learny.tracing.difficulty.html#learny.tracing.difficulty.Estimate" title="learny.tracing.difficulty.Estimate"><span class="pre">Estimate</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#learny.tracing.Credible.weights" title="Link to this definition">#</a></dt>
+<dd><p>Alias for field number 0</p>
+</dd></dl>
+
 </dd></dl>
 
 <dl class="py class">
@@ -746,6 +778,35 @@ mostly their own results (#18 review). The result is an item bank for the
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference internal" href="learny.tracing.difficulty.html#learny.tracing.difficulty.Estimate" title="learny.tracing.difficulty.Estimate"><code class="xref py py-class docutils literal notranslate"><span class="pre">Estimate</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="learny.tracing.FeatureDifficulty.credible">
+<span class="sig-name descname"><span class="pre">credible</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">credible_below</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">direction</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'harder'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">multiplicity</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'bonferroni'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/learny/tracing/difficulty.html#FeatureDifficulty.credible"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#learny.tracing.FeatureDifficulty.credible" title="Link to this definition">#</a></dt>
+<dd><p>The item weights that are credible <em>as a set</em>, corrected for testing many.</p>
+<p>With K features tested at once, one clears two sds by luck about one time in
+five when K is fifty. A weight counts only when <code class="docutils literal notranslate"><span class="pre">mean</span> <span class="pre">/</span> <span class="pre">sd</span></code> reaches the z of
+a one-sided bound whose family-wise level is <code class="docutils literal notranslate"><span class="pre">credible_below</span></code> (the same level
+<a class="reference internal" href="learny.tracing.model.html#learny.tracing.model.LearnerModel.weakest" title="learny.tracing.model.LearnerModel.weakest"><code class="xref py py-meth docutils literal notranslate"><span class="pre">weakest()</span></code></a> uses for labels), split over
+the K features by Bonferroni: <code class="docutils literal notranslate"><span class="pre">multiplicity='bonferroni'</span></code>. <code class="docutils literal notranslate"><span class="pre">'none'</span></code> applies
+<code class="docutils literal notranslate"><span class="pre">credible_below</span></code> to each feature separately. <code class="docutils literal notranslate"><span class="pre">direction</span></code> picks the sign:
+<code class="docutils literal notranslate"><span class="pre">'harder'</span></code> (positive weights), <code class="docutils literal notranslate"><span class="pre">'easier'</span></code> (negative) or <code class="docutils literal notranslate"><span class="pre">'either'</span></code> (two
+sides, so the bound is for <code class="docutils literal notranslate"><span class="pre">|mean|</span> <span class="pre">/</span> <span class="pre">sd</span></code> at twice the tail). Features move
+together, so Bonferroni is conservative here.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">learny.tracing.difficulty</span><span class="w"> </span><span class="kn">import</span> <span class="n">Estimate</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fd</span> <span class="o">=</span> <span class="n">FeatureDifficulty</span><span class="p">((</span><span class="s1">'a'</span><span class="p">,</span> <span class="s1">'b'</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">),</span>
+<span class="gp">... </span>                       <span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span> <span class="mf">0.1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">sorted</span><span class="p">(</span><span class="n">fd</span><span class="o">.</span><span class="n">credible</span><span class="p">()</span><span class="o">.</span><span class="n">weights</span><span class="p">)</span>
+<span class="go">['a']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fd</span><span class="o">.</span><span class="n">credible</span><span class="p">(</span><span class="n">direction</span><span class="o">=</span><span class="s1">'easier'</span><span class="p">)</span><span class="o">.</span><span class="n">reason</span>
+<span class="go">'no weight clears z = 1.41 (2 features tested, direction easier)'</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="learny.tracing.difficulty.html#learny.tracing.difficulty.Credible" title="learny.tracing.difficulty.Credible"><code class="xref py py-class docutils literal notranslate"><span class="pre">Credible</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -2553,6 +2614,12 @@ picks <code class="docutils literal notranslate"><span class="pre">spread</span>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#learny.tracing.Comparison"><code class="docutils literal notranslate"><span class="pre">Comparison</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#learny.tracing.Credible"><code class="docutils literal notranslate"><span class="pre">Credible</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#learny.tracing.Credible.bound"><code class="docutils literal notranslate"><span class="pre">Credible.bound</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#learny.tracing.Credible.reason"><code class="docutils literal notranslate"><span class="pre">Credible.reason</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#learny.tracing.Credible.weights"><code class="docutils literal notranslate"><span class="pre">Credible.weights</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#learny.tracing.Estimate"><code class="docutils literal notranslate"><span class="pre">Estimate</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#learny.tracing.Estimate.mean"><code class="docutils literal notranslate"><span class="pre">Estimate.mean</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#learny.tracing.Estimate.sd"><code class="docutils literal notranslate"><span class="pre">Estimate.sd</span></code></a></li>
@@ -2568,6 +2635,7 @@ picks <code class="docutils literal notranslate"><span class="pre">spread</span>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#learny.tracing.FeatureDifficulty"><code class="docutils literal notranslate"><span class="pre">FeatureDifficulty</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#learny.tracing.FeatureDifficulty.apply"><code class="docutils literal notranslate"><span class="pre">FeatureDifficulty.apply()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#learny.tracing.FeatureDifficulty.attempt_weights"><code class="docutils literal notranslate"><span class="pre">FeatureDifficulty.attempt_weights()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#learny.tracing.FeatureDifficulty.credible"><code class="docutils literal notranslate"><span class="pre">FeatureDifficulty.credible()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#learny.tracing.FeatureDifficulty.from_dict"><code class="docutils literal notranslate"><span class="pre">FeatureDifficulty.from_dict()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#learny.tracing.FeatureDifficulty.predict"><code class="docutils literal notranslate"><span class="pre">FeatureDifficulty.predict()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#learny.tracing.FeatureDifficulty.to_dict"><code class="docutils literal notranslate"><span class="pre">FeatureDifficulty.to_dict()</span></code></a></li>

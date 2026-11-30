@@ -746,9 +746,11 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">NamedTuple</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">learny.tracing.estimators</span><span class="w"> </span><span class="kn">import</span> <span class="n">expit</span><span class="p">,</span> <span class="n">logit</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">learny.tracing.model</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEFAULT_CREDIBLE_BELOW</span><span class="p">,</span> <span class="n">_bonferroni_z</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">learny.tracing.records</span><span class="w"> </span><span class="kn">import</span> <span class="n">Item</span><span class="p">,</span> <span class="n">Response</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"Credible"</span><span class="p">,</span>
     <span class="s2">"Estimate"</span><span class="p">,</span>
     <span class="s2">"FeatureDifficulty"</span><span class="p">,</span>
     <span class="s2">"attempt_features"</span><span class="p">,</span>
@@ -812,6 +814,21 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<div class="viewcode-block" id="Credible">
+<a class="viewcode-back" href="../../../_autosummary/learny.tracing.difficulty.html#learny.tracing.Credible">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Credible</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The feature weights that are credible as a set (see :meth:`FeatureDifficulty.credible`).</span>
+
+<span class="sd">    ``weights`` holds the weights past ``bound`` posterior sds, strongest first; ``bound``</span>
+<span class="sd">    is the z they had to clear; ``reason`` says why ``weights`` is empty, else ``''``.</span>
+<span class="sd">    """</span>
+
+    <span class="n">weights</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Estimate</span><span class="p">]</span>
+    <span class="n">bound</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">reason</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span></div>
+
+
+
 <div class="viewcode-block" id="FeatureDifficulty">
 <a class="viewcode-back" href="../../../_autosummary/learny.tracing.difficulty.html#learny.tracing.FeatureDifficulty">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -868,6 +885,61 @@ window.runMermaid = runMermaid;</script>
                            <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">covariance</span><span class="p">[</span><span class="mi">1</span> <span class="o">+</span> <span class="n">f</span><span class="p">][</span><span class="mi">1</span> <span class="o">+</span> <span class="n">f</span><span class="p">])</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale</span><span class="p">[</span><span class="n">f</span><span class="p">])</span>
             <span class="k">for</span> <span class="n">f</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">names</span><span class="p">)</span>
         <span class="p">}</span></div>
+
+
+<div class="viewcode-block" id="FeatureDifficulty.credible">
+<a class="viewcode-back" href="../../../_autosummary/learny.tracing.difficulty.html#learny.tracing.FeatureDifficulty.credible">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">credible</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">credible_below</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DEFAULT_CREDIBLE_BELOW</span><span class="p">,</span>
+        <span class="n">direction</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"harder"</span><span class="p">,</span> <span class="s2">"easier"</span><span class="p">,</span> <span class="s2">"either"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"harder"</span><span class="p">,</span>
+        <span class="n">multiplicity</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"bonferroni"</span><span class="p">,</span> <span class="s2">"none"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"bonferroni"</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Credible</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The item weights that are credible *as a set*, corrected for testing many.</span>
+
+<span class="sd">        With K features tested at once, one clears two sds by luck about one time in</span>
+<span class="sd">        five when K is fifty. A weight counts only when ``mean / sd`` reaches the z of</span>
+<span class="sd">        a one-sided bound whose family-wise level is ``credible_below`` (the same level</span>
+<span class="sd">        :meth:`~learny.tracing.model.LearnerModel.weakest` uses for labels), split over</span>
+<span class="sd">        the K features by Bonferroni: ``multiplicity='bonferroni'``. ``'none'`` applies</span>
+<span class="sd">        ``credible_below`` to each feature separately. ``direction`` picks the sign:</span>
+<span class="sd">        ``'harder'`` (positive weights), ``'easier'`` (negative) or ``'either'`` (two</span>
+<span class="sd">        sides, so the bound is for ``|mean| / sd`` at twice the tail). Features move</span>
+<span class="sd">        together, so Bonferroni is conservative here.</span>
+
+<span class="sd">        &gt;&gt;&gt; from learny.tracing.difficulty import Estimate</span>
+<span class="sd">        &gt;&gt;&gt; fd = FeatureDifficulty(('a', 'b'), (0, 0), (1, 1), (0.0, 3.0, 0.1),</span>
+<span class="sd">        ...                        ((1, 0, 0), (0, 1, 0), (0, 0, 1)), 0.1)</span>
+<span class="sd">        &gt;&gt;&gt; sorted(fd.credible().weights)</span>
+<span class="sd">        ['a']</span>
+<span class="sd">        &gt;&gt;&gt; fd.credible(direction='easier').reason</span>
+<span class="sd">        'no weight clears z = 1.41 (2 features tested, direction easier)'</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">direction</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"harder"</span><span class="p">,</span> <span class="s2">"easier"</span><span class="p">,</span> <span class="s2">"either"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"direction must be 'harder', 'easier' or 'either', got </span><span class="si">{</span><span class="n">direction</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">multiplicity</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"bonferroni"</span><span class="p">,</span> <span class="s2">"none"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"multiplicity must be 'bonferroni' or 'none', got </span><span class="si">{</span><span class="n">multiplicity</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">credible_below</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"credible_below must be &gt;= 0, got </span><span class="si">{</span><span class="n">credible_below</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">k</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">names</span><span class="p">)</span>
+        <span class="n">z</span> <span class="o">=</span> <span class="n">credible_below</span> <span class="k">if</span> <span class="n">multiplicity</span> <span class="o">==</span> <span class="s2">"none"</span> <span class="k">else</span> <span class="n">_bonferroni_z</span><span class="p">(</span><span class="n">credible_below</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">direction</span> <span class="o">==</span> <span class="s2">"either"</span><span class="p">:</span>  <span class="c1"># two-sided: the same family-wise level over twice the tests</span>
+            <span class="n">z</span> <span class="o">=</span> <span class="n">credible_below</span> <span class="k">if</span> <span class="n">multiplicity</span> <span class="o">==</span> <span class="s2">"none"</span> <span class="k">else</span> <span class="n">_bonferroni_z</span><span class="p">(</span><span class="n">credible_below</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">k</span><span class="p">)</span>
+        <span class="n">sign</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"harder"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"easier"</span><span class="p">:</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="s2">"either"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">}[</span><span class="n">direction</span><span class="p">]</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">stat</span><span class="p">(</span><span class="n">e</span><span class="p">:</span> <span class="n">Estimate</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">e</span><span class="o">.</span><span class="n">sd</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span> <span class="k">if</span> <span class="n">e</span><span class="o">.</span><span class="n">mean</span> <span class="o">!=</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">0.0</span>
+            <span class="k">return</span> <span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">mean</span><span class="p">)</span> <span class="k">if</span> <span class="n">sign</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">sign</span> <span class="o">*</span> <span class="n">e</span><span class="o">.</span><span class="n">mean</span><span class="p">)</span> <span class="o">/</span> <span class="n">e</span><span class="o">.</span><span class="n">sd</span>
+
+        <span class="n">found</span> <span class="o">=</span> <span class="p">{</span><span class="n">n</span><span class="p">:</span> <span class="n">e</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">e</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">weights</span><span class="p">()</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">stat</span><span class="p">(</span><span class="n">e</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">z</span><span class="p">}</span>
+        <span class="n">found</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">found</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">kv</span><span class="p">:</span> <span class="o">-</span><span class="n">stat</span><span class="p">(</span><span class="n">kv</span><span class="p">[</span><span class="mi">1</span><span class="p">])))</span>
+        <span class="n">reason</span> <span class="o">=</span> <span class="s2">""</span> <span class="k">if</span> <span class="n">found</span> <span class="k">else</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"no weight clears z = </span><span class="si">{</span><span class="n">z</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2"> feature</span><span class="si">{</span><span class="s1">'s'</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">k</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="si">}</span><span class="s2"> tested, "</span>
+            <span class="sa">f</span><span class="s2">"direction </span><span class="si">{</span><span class="n">direction</span><span class="si">}</span><span class="s2">)"</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="n">Credible</span><span class="p">(</span><span class="n">found</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">reason</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="FeatureDifficulty.attempt_weights">

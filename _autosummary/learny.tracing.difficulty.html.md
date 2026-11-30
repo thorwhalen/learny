@@ -34,9 +34,31 @@ that enters the learner model through the existing `items=` seam
 
 ### Classes
 
-| [`Estimate`](#learny.tracing.difficulty.Estimate)(mean, sd)                           | A posterior mean and standard deviation, on the logit scale.                                                          |
-|-----------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------|
-| [`FeatureDifficulty`](#learny.tracing.difficulty.FeatureDifficulty)(names, center, scale, ...) | A fitted explanatory difficulty model; see [`fit_feature_difficulty()`](#learny.tracing.difficulty.fit_feature_difficulty). |
+| [`Credible`](#learny.tracing.difficulty.Credible)(weights, bound[, reason])           | The feature weights that are credible as a set (see [`FeatureDifficulty.credible()`](#learny.tracing.difficulty.FeatureDifficulty.credible)).   |
+|-----------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------|
+| [`Estimate`](#learny.tracing.difficulty.Estimate)(mean, sd)                           | A posterior mean and standard deviation, on the logit scale.                                                                          |
+| [`FeatureDifficulty`](#learny.tracing.difficulty.FeatureDifficulty)(names, center, scale, ...) | A fitted explanatory difficulty model; see [`fit_feature_difficulty()`](#learny.tracing.difficulty.fit_feature_difficulty).                 |
+
+### *class* learny.tracing.difficulty.Credible(weights, bound, reason='')
+
+Bases: [`NamedTuple`](https://docs.python.org/3/library/typing.html#typing.NamedTuple)
+
+The feature weights that are credible as a set (see [`FeatureDifficulty.credible()`](#learny.tracing.difficulty.FeatureDifficulty.credible)).
+
+`weights` holds the weights past `bound` posterior sds, strongest first; `bound`
+is the z they had to clear; `reason` says why `weights` is empty, else `''`.
+
+#### bound *: [float](https://docs.python.org/3/builtins/functions.html#float)*
+
+Alias for field number 1
+
+#### reason *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
+
+Alias for field number 2
+
+#### weights *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Estimate](#learny.tracing.difficulty.Estimate)]*
+
+Alias for field number 0
 
 ### *class* learny.tracing.difficulty.Estimate(mean, sd)
 
@@ -97,6 +119,33 @@ Each per-attempt feature’s weight, as [`weights()`](#learny.tracing.difficulty
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Estimate`](#learny.tracing.difficulty.Estimate)]
+
+#### credible(, credible_below=1.0, direction='harder', multiplicity='bonferroni')
+
+The item weights that are credible *as a set*, corrected for testing many.
+
+With K features tested at once, one clears two sds by luck about one time in
+five when K is fifty. A weight counts only when `mean / sd` reaches the z of
+a one-sided bound whose family-wise level is `credible_below` (the same level
+[`weakest()`](learny.tracing.model.html.md#learny.tracing.model.LearnerModel.weakest) uses for labels), split over
+the K features by Bonferroni: `multiplicity='bonferroni'`. `'none'` applies
+`credible_below` to each feature separately. `direction` picks the sign:
+`'harder'` (positive weights), `'easier'` (negative) or `'either'` (two
+sides, so the bound is for `|mean| / sd` at twice the tail). Features move
+together, so Bonferroni is conservative here.
+
+```pycon
+>>> from learny.tracing.difficulty import Estimate
+>>> fd = FeatureDifficulty(('a', 'b'), (0, 0), (1, 1), (0.0, 3.0, 0.1),
+...                        ((1, 0, 0), (0, 1, 0), (0, 0, 1)), 0.1)
+>>> sorted(fd.credible().weights)
+['a']
+>>> fd.credible(direction='easier').reason
+'no weight clears z = 1.41 (2 features tested, direction easier)'
+```
+
+* **Return type:**
+  [`Credible`](#learny.tracing.difficulty.Credible)
 
 #### *classmethod* from_dict(d)
 

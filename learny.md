@@ -1,4 +1,4 @@
-> built 2026-11-30 22:17 UTC from 81f6968 (main) · learny 0.0.1. Details: build_info.json
+> built 2026-11-30 22:24 UTC from e81e841 (main) · learny 0.0.1. Details: build_info.json
 
 # index.html.md
 
@@ -1032,9 +1032,31 @@ that enters the learner model through the existing `items=` seam
 
 ### Classes
 
-| [`Estimate`](_autosummary/learny.tracing.difficulty.html.md#learny.tracing.difficulty.Estimate)(mean, sd)                           | A posterior mean and standard deviation, on the logit scale.                                                          |
-|-----------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------|
-| [`FeatureDifficulty`](_autosummary/learny.tracing.difficulty.html.md#learny.tracing.difficulty.FeatureDifficulty)(names, center, scale, ...) | A fitted explanatory difficulty model; see [`fit_feature_difficulty()`](_autosummary/learny.tracing.difficulty.html.md#learny.tracing.difficulty.fit_feature_difficulty). |
+| [`Credible`](_autosummary/learny.tracing.difficulty.html.md#learny.tracing.difficulty.Credible)(weights, bound[, reason])           | The feature weights that are credible as a set (see [`FeatureDifficulty.credible()`](_autosummary/learny.tracing.difficulty.html.md#learny.tracing.difficulty.FeatureDifficulty.credible)).   |
+|-----------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------|
+| [`Estimate`](_autosummary/learny.tracing.difficulty.html.md#learny.tracing.difficulty.Estimate)(mean, sd)                           | A posterior mean and standard deviation, on the logit scale.                                                                          |
+| [`FeatureDifficulty`](_autosummary/learny.tracing.difficulty.html.md#learny.tracing.difficulty.FeatureDifficulty)(names, center, scale, ...) | A fitted explanatory difficulty model; see [`fit_feature_difficulty()`](_autosummary/learny.tracing.difficulty.html.md#learny.tracing.difficulty.fit_feature_difficulty).                 |
+
+### *class* learny.tracing.difficulty.Credible(weights, bound, reason='')
+
+Bases: [`NamedTuple`](https://docs.python.org/3/library/typing.html#typing.NamedTuple)
+
+The feature weights that are credible as a set (see [`FeatureDifficulty.credible()`](_autosummary/learny.tracing.difficulty.html.md#learny.tracing.difficulty.FeatureDifficulty.credible)).
+
+`weights` holds the weights past `bound` posterior sds, strongest first; `bound`
+is the z they had to clear; `reason` says why `weights` is empty, else `''`.
+
+#### bound *: [float](https://docs.python.org/3/builtins/functions.html#float)*
+
+Alias for field number 1
+
+#### reason *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
+
+Alias for field number 2
+
+#### weights *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Estimate](_autosummary/learny.tracing.difficulty.html.md#learny.tracing.difficulty.Estimate)]*
+
+Alias for field number 0
 
 ### *class* learny.tracing.difficulty.Estimate(mean, sd)
 
@@ -1095,6 +1117,33 @@ Each per-attempt feature’s weight, as [`weights()`](_autosummary/learny.tracin
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Estimate`](_autosummary/learny.tracing.difficulty.html.md#learny.tracing.difficulty.Estimate)]
+
+#### credible(, credible_below=1.0, direction='harder', multiplicity='bonferroni')
+
+The item weights that are credible *as a set*, corrected for testing many.
+
+With K features tested at once, one clears two sds by luck about one time in
+five when K is fifty. A weight counts only when `mean / sd` reaches the z of
+a one-sided bound whose family-wise level is `credible_below` (the same level
+[`weakest()`](_autosummary/learny.tracing.model.html.md#learny.tracing.model.LearnerModel.weakest) uses for labels), split over
+the K features by Bonferroni: `multiplicity='bonferroni'`. `'none'` applies
+`credible_below` to each feature separately. `direction` picks the sign:
+`'harder'` (positive weights), `'easier'` (negative) or `'either'` (two
+sides, so the bound is for `|mean| / sd` at twice the tail). Features move
+together, so Bonferroni is conservative here.
+
+```pycon
+>>> from learny.tracing.difficulty import Estimate
+>>> fd = FeatureDifficulty(('a', 'b'), (0, 0), (1, 1), (0.0, 3.0, 0.1),
+...                        ((1, 0, 0), (0, 1, 0), (0, 0, 1)), 0.1)
+>>> sorted(fd.credible().weights)
+['a']
+>>> fd.credible(direction='easier').reason
+'no weight clears z = 1.41 (2 features tested, direction easier)'
+```
+
+* **Return type:**
+  [`Credible`](_autosummary/learny.tracing.difficulty.html.md#learny.tracing.difficulty.Credible)
 
 #### *classmethod* from_dict(d)
 
@@ -1921,26 +1970,27 @@ True
 
 ### Classes
 
-| [`LearnerModel`](_autosummary/learny.tracing.html.md#learny.tracing.LearnerModel)(\*[, items, estimator, log, ...])    | What a student knows, estimated from what they have answered.                                                         |
-|----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------|
-| [`Weakest`](_autosummary/learny.tracing.html.md#learny.tracing.Weakest)([masteries, reason])                      | What [`LearnerModel.weakest()`](_autosummary/learny.tracing.html.md#learny.tracing.LearnerModel.weakest) returns: a list of `Mastery`, plus why.  |
-| [`Item`](_autosummary/learny.tracing.html.md#learny.tracing.Item)(id[, labels, difficulty, meta])              | A question, with the skill labels it exercises and its observed difficulty.                                           |
-| [`Outcome`](_autosummary/learny.tracing.html.md#learny.tracing.Outcome)(\*values)                                 | What happened when a student met an item.                                                                             |
-| [`Response`](_autosummary/learny.tracing.html.md#learny.tracing.Response)(student, item, outcome[, at, meta, ...]) | One student meeting one item, once.                                                                                   |
-| [`Mastery`](_autosummary/learny.tracing.html.md#learny.tracing.Mastery)(label, skill[, prior_var, ...])           | What the model believes about one student and one label.                                                              |
-| [`Skill`](_autosummary/learny.tracing.html.md#learny.tracing.Skill)(mu, var[, n, t])                            | A Gaussian belief about one skill, on the logit scale.                                                                |
-| [`Estimator`](_autosummary/learny.tracing.html.md#learny.tracing.Estimator)(\*args, \*\*kwargs)                     | The seam.                                                                                                             |
-| [`ItemSpreads`](_autosummary/learny.tracing.html.md#learny.tracing.ItemSpreads)(spreads[, fallback])                  | Per-item threshold spreads from a table, `fallback` for the items it does not hold.                                   |
-| [`RaschEstimator`](_autosummary/learny.tracing.html.md#learny.tracing.RaschEstimator)([prior_var, label_prior_var, ...]) | Online Rasch with a Gaussian posterior.                                                                               |
-| [`PartialCreditEstimator`](_autosummary/learny.tracing.html.md#learny.tracing.PartialCreditEstimator)([prior_var, ...])          | Masters' Partial Credit Model on the Rasch predictor: reads an ordered score.                                         |
-| [`ResponseLog`](_autosummary/learny.tracing.html.md#learny.tracing.ResponseLog)(\*[, rootdir])                        | The append-only record of every response.                                                                             |
-| [`LabelSeparation`](_autosummary/learny.tracing.html.md#learny.tracing.LabelSeparation)(n_labels, observed_sd, rmse)      | How distinguishable one student's labels are from each other.                                                         |
-| [`CalibrationReport`](_autosummary/learny.tracing.html.md#learny.tracing.CalibrationReport)(n, log_loss, brier, ece, ...)   | Prequential scores for a set of predictions.                                                                          |
-| [`CalibrationBin`](_autosummary/learny.tracing.html.md#learny.tracing.CalibrationBin)(lo, hi, n, mean_predicted, ...)    | One row of a reliability table: predictions in `[lo, hi)` and what happened.                                          |
-| [`ScoreCalibrationReport`](_autosummary/learny.tracing.html.md#learny.tracing.ScoreCalibrationReport)(n, log_loss, ...)          | Prequential scores for forecasts of an ordered score.                                                                 |
-| [`Comparison`](_autosummary/learny.tracing.html.md#learny.tracing.Comparison)(n, n_students, losses, se, best, ...)  | Prequential log loss of several candidate estimators on the same log.                                                 |
-| [`FeatureDifficulty`](_autosummary/learny.tracing.html.md#learny.tracing.FeatureDifficulty)(names, center, scale, ...)      | A fitted explanatory difficulty model; see [`fit_feature_difficulty()`](_autosummary/learny.tracing.html.md#learny.tracing.fit_feature_difficulty). |
-| [`Estimate`](_autosummary/learny.tracing.html.md#learny.tracing.Estimate)(mean, sd)                                | A posterior mean and standard deviation, on the logit scale.                                                          |
+| [`LearnerModel`](_autosummary/learny.tracing.html.md#learny.tracing.LearnerModel)(\*[, items, estimator, log, ...])    | What a student knows, estimated from what they have answered.                                                                       |
+|----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------|
+| [`Weakest`](_autosummary/learny.tracing.html.md#learny.tracing.Weakest)([masteries, reason])                      | What [`LearnerModel.weakest()`](_autosummary/learny.tracing.html.md#learny.tracing.LearnerModel.weakest) returns: a list of `Mastery`, plus why.                |
+| [`Item`](_autosummary/learny.tracing.html.md#learny.tracing.Item)(id[, labels, difficulty, meta])              | A question, with the skill labels it exercises and its observed difficulty.                                                         |
+| [`Outcome`](_autosummary/learny.tracing.html.md#learny.tracing.Outcome)(\*values)                                 | What happened when a student met an item.                                                                                           |
+| [`Response`](_autosummary/learny.tracing.html.md#learny.tracing.Response)(student, item, outcome[, at, meta, ...]) | One student meeting one item, once.                                                                                                 |
+| [`Mastery`](_autosummary/learny.tracing.html.md#learny.tracing.Mastery)(label, skill[, prior_var, ...])           | What the model believes about one student and one label.                                                                            |
+| [`Skill`](_autosummary/learny.tracing.html.md#learny.tracing.Skill)(mu, var[, n, t])                            | A Gaussian belief about one skill, on the logit scale.                                                                              |
+| [`Estimator`](_autosummary/learny.tracing.html.md#learny.tracing.Estimator)(\*args, \*\*kwargs)                     | The seam.                                                                                                                           |
+| [`ItemSpreads`](_autosummary/learny.tracing.html.md#learny.tracing.ItemSpreads)(spreads[, fallback])                  | Per-item threshold spreads from a table, `fallback` for the items it does not hold.                                                 |
+| [`RaschEstimator`](_autosummary/learny.tracing.html.md#learny.tracing.RaschEstimator)([prior_var, label_prior_var, ...]) | Online Rasch with a Gaussian posterior.                                                                                             |
+| [`PartialCreditEstimator`](_autosummary/learny.tracing.html.md#learny.tracing.PartialCreditEstimator)([prior_var, ...])          | Masters' Partial Credit Model on the Rasch predictor: reads an ordered score.                                                       |
+| [`ResponseLog`](_autosummary/learny.tracing.html.md#learny.tracing.ResponseLog)(\*[, rootdir])                        | The append-only record of every response.                                                                                           |
+| [`LabelSeparation`](_autosummary/learny.tracing.html.md#learny.tracing.LabelSeparation)(n_labels, observed_sd, rmse)      | How distinguishable one student's labels are from each other.                                                                       |
+| [`CalibrationReport`](_autosummary/learny.tracing.html.md#learny.tracing.CalibrationReport)(n, log_loss, brier, ece, ...)   | Prequential scores for a set of predictions.                                                                                        |
+| [`CalibrationBin`](_autosummary/learny.tracing.html.md#learny.tracing.CalibrationBin)(lo, hi, n, mean_predicted, ...)    | One row of a reliability table: predictions in `[lo, hi)` and what happened.                                                        |
+| [`ScoreCalibrationReport`](_autosummary/learny.tracing.html.md#learny.tracing.ScoreCalibrationReport)(n, log_loss, ...)          | Prequential scores for forecasts of an ordered score.                                                                               |
+| [`Comparison`](_autosummary/learny.tracing.html.md#learny.tracing.Comparison)(n, n_students, losses, se, best, ...)  | Prequential log loss of several candidate estimators on the same log.                                                               |
+| [`Credible`](_autosummary/learny.tracing.html.md#learny.tracing.Credible)(weights, bound[, reason])                | The feature weights that are credible as a set (see [`FeatureDifficulty.credible()`](_autosummary/learny.tracing.html.md#learny.tracing.FeatureDifficulty.credible)). |
+| [`FeatureDifficulty`](_autosummary/learny.tracing.html.md#learny.tracing.FeatureDifficulty)(names, center, scale, ...)      | A fitted explanatory difficulty model; see [`fit_feature_difficulty()`](_autosummary/learny.tracing.html.md#learny.tracing.fit_feature_difficulty).               |
+| [`Estimate`](_autosummary/learny.tracing.html.md#learny.tracing.Estimate)(mean, sd)                                | A posterior mean and standard deviation, on the logit scale.                                                                        |
 
 ### *class* learny.tracing.CalibrationBin(lo, hi, n, mean_predicted, observed_rate)
 
@@ -1995,6 +2045,27 @@ the order given, whose loss is within `tolerance_se` of those standard errors of
 the best: the one-standard-error rule, which keeps the candidate listed first (the
 default, the simplest) unless the log says clearly otherwise. Short histories make
 prequential loss favour sharper forecasts than the truth (#32); this is the guard.
+
+### *class* learny.tracing.Credible(weights, bound, reason='')
+
+Bases: [`NamedTuple`](https://docs.python.org/3/library/typing.html#typing.NamedTuple)
+
+The feature weights that are credible as a set (see [`FeatureDifficulty.credible()`](_autosummary/learny.tracing.html.md#learny.tracing.FeatureDifficulty.credible)).
+
+`weights` holds the weights past `bound` posterior sds, strongest first; `bound`
+is the z they had to clear; `reason` says why `weights` is empty, else `''`.
+
+#### bound *: [float](https://docs.python.org/3/builtins/functions.html#float)*
+
+Alias for field number 1
+
+#### reason *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
+
+Alias for field number 2
+
+#### weights *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Estimate](_autosummary/learny.tracing.difficulty.html.md#learny.tracing.difficulty.Estimate)]*
+
+Alias for field number 0
 
 ### *class* learny.tracing.Estimate(mean, sd)
 
@@ -2099,6 +2170,33 @@ Each per-attempt feature’s weight, as [`weights()`](_autosummary/learny.tracin
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Estimate`](_autosummary/learny.tracing.difficulty.html.md#learny.tracing.difficulty.Estimate)]
+
+#### credible(, credible_below=1.0, direction='harder', multiplicity='bonferroni')
+
+The item weights that are credible *as a set*, corrected for testing many.
+
+With K features tested at once, one clears two sds by luck about one time in
+five when K is fifty. A weight counts only when `mean / sd` reaches the z of
+a one-sided bound whose family-wise level is `credible_below` (the same level
+[`weakest()`](_autosummary/learny.tracing.model.html.md#learny.tracing.model.LearnerModel.weakest) uses for labels), split over
+the K features by Bonferroni: `multiplicity='bonferroni'`. `'none'` applies
+`credible_below` to each feature separately. `direction` picks the sign:
+`'harder'` (positive weights), `'easier'` (negative) or `'either'` (two
+sides, so the bound is for `|mean| / sd` at twice the tail). Features move
+together, so Bonferroni is conservative here.
+
+```pycon
+>>> from learny.tracing.difficulty import Estimate
+>>> fd = FeatureDifficulty(('a', 'b'), (0, 0), (1, 1), (0.0, 3.0, 0.1),
+...                        ((1, 0, 0), (0, 1, 0), (0, 0, 1)), 0.1)
+>>> sorted(fd.credible().weights)
+['a']
+>>> fd.credible(direction='easier').reason
+'no weight clears z = 1.41 (2 features tested, direction easier)'
+```
+
+* **Return type:**
+  [`Credible`](_autosummary/learny.tracing.difficulty.html.md#learny.tracing.difficulty.Credible)
 
 #### *classmethod* from_dict(d)
 
@@ -4460,7 +4558,7 @@ The default response log, under `~/.local/share/learny/responses/`.
 
 # About this build
 
-This documentation was built on **2026-11-30 22:17 UTC** from commit <a href="https://github.com/thorwhalen/learny/commit/81f69689782d36c989d4354667059b1f885c475c"><code>81f6968</code></a> on branch <code>main</code>, for **learny 0.0.1** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-11-30 22:24 UTC** from commit <a href="https://github.com/thorwhalen/learny/commit/e81e84161afa23585c45eee2638b9d6715e70fe6"><code>e81e841</code></a> on branch <code>main</code>, for **learny 0.0.1** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -4469,7 +4567,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                          |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/learny/commit/81f69689782d36c989d4354667059b1f885c475c"><code>81f69689782d36c989d4354667059b1f885c475c</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/learny/commit/e81e84161afa23585c45eee2638b9d6715e70fe6"><code>e81e84161afa23585c45eee2638b9d6715e70fe6</code></a> |
 | Branch              | <code>main</code>                                                                                                                                        |
 | Tags at this commit | none                                                                                                                                                     |
 | Working tree        | clean                                                                                                                                                    |
@@ -4480,9 +4578,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/learny</code>                                                             |
-| Run          | <a href="https://github.com/thorwhalen/learny/actions/runs/46524971054">46524971054</a>    |
+| Run          | <a href="https://github.com/thorwhalen/learny/actions/runs/46526398314">46526398314</a>    |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>81f69689782d36c989d4354667059b1f885c475c</code> (in the history of the built commit) |
+| Event commit | <code>e81e84161afa23585c45eee2638b9d6715e70fe6</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -4513,7 +4611,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ```bash
 git clone https://github.com/thorwhalen/learny && cd learny
-git checkout 81f69689782d36c989d4354667059b1f885c475c
+git checkout e81e84161afa23585c45eee2638b9d6715e70fe6
 pip install "epythet==0.2.25"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

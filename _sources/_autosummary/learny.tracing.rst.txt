@@ -53,6 +53,7 @@ learny.tracing
       CalibrationBin
       ScoreCalibrationReport
       Comparison
+      Credible
       FeatureDifficulty
       Estimate
    
