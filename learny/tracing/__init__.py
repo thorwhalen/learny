@@ -31,6 +31,7 @@ from learny.tracing.diagnostics import (
 )
 from learny.tracing.difficulty import (
     Estimate,
+    Credible,
     FeatureDifficulty,
     fit_feature_difficulty,
     attempt_features,
@@ -115,6 +116,7 @@ __all__ = [
     "prequential",
     # what item features say about difficulty, across students (an exported artifact)
     "fit_feature_difficulty",
+    "Credible",
     "FeatureDifficulty",
     "Estimate",
     "attempt_features",

@@ -25,7 +25,7 @@ Each response updates a Gaussian posterior over the student's ability: one globa
 | What to practise: labels credibly below the student's own level | `.weakest(student, n=5)`; `.reason` explains an empty answer; `credible_below=None` gives the plain ranking |
 | Can this student's labels be told apart at all? | `.separation(student).distinguishable` |
 | Are the probabilities honest? | `.calibration()` (prequential); `.score_calibration()` for star or partial-credit scores |
-| Which item features make an item hard, with uncertainty, and the difficulty of an item nobody has played | `fit_feature_difficulty(log, items=items)`: `.weights()`, `.predict(features)`, `.apply(items)`, `.to_dict()` (the Linear Logistic Test Model with a residual per item) |
+| Which item features make an item hard, with uncertainty, and the difficulty of an item nobody has played | `fit_feature_difficulty(log, items=items)`: `.weights()`, `.credible()` (the weights credible as a set, corrected for testing many features), `.predict(features)`, `.apply(items)`, `.to_dict()` (the Linear Logistic Test Model with a residual per item) |
 | Features of how one attempt was set up (number of decoys, a timer, a hint) | put them in `response.meta['features']`; `fit_feature_difficulty` reads them as per-attempt terms (`attempt_features=`) |
 | A published ordinal difficulty band as a prior | `difficulty_from_rank(rank, n_ranks)` into `Item(difficulty=...)` |
 | Ordered scores (1–5 stars, partial credit) | `PartialCreditEstimator()` as `estimator=`; per-item spreads from a population: `fit_item_spreads` |

@@ -32,9 +32,11 @@ from numbers import Real
 from typing import Any, Literal, NamedTuple
 
 from learny.tracing.estimators import expit, logit
+from learny.tracing.model import DEFAULT_CREDIBLE_BELOW, _bonferroni_z
 from learny.tracing.records import Item, Response
 
 __all__ = [
+    "Credible",
     "Estimate",
     "FeatureDifficulty",
     "attempt_features",
@@ -89,6 +91,18 @@ def attempt_features(response: Response) -> Mapping[str, float] | None:
     return response.meta.get("features")
 
 
+class Credible(NamedTuple):
+    """The feature weights that are credible as a set (see :meth:`FeatureDifficulty.credible`).
+
+    ``weights`` holds the weights past ``bound`` posterior sds, strongest first; ``bound``
+    is the z they had to clear; ``reason`` says why ``weights`` is empty, else ``''``.
+    """
+
+    weights: dict[str, Estimate]
+    bound: float
+    reason: str = ""
+
+
 @dataclass(frozen=True)
 class FeatureDifficulty:
     """A fitted explanatory difficulty model; see :func:`fit_feature_difficulty`.
@@ -141,6 +155,58 @@ class FeatureDifficulty:
                            math.sqrt(self.covariance[1 + f][1 + f]) / self.scale[f])
             for f, name in enumerate(self.names)
         }
+
+    def credible(
+        self,
+        *,
+        credible_below: float = DEFAULT_CREDIBLE_BELOW,
+        direction: Literal["harder", "easier", "either"] = "harder",
+        multiplicity: Literal["bonferroni", "none"] = "bonferroni",
+    ) -> Credible:
+        """The item weights that are credible *as a set*, corrected for testing many.
+
+        With K features tested at once, one clears two sds by luck about one time in
+        five when K is fifty. A weight counts only when ``mean / sd`` reaches the z of
+        a one-sided bound whose family-wise level is ``credible_below`` (the same level
+        :meth:`~learny.tracing.model.LearnerModel.weakest` uses for labels), split over
+        the K features by Bonferroni: ``multiplicity='bonferroni'``. ``'none'`` applies
+        ``credible_below`` to each feature separately. ``direction`` picks the sign:
+        ``'harder'`` (positive weights), ``'easier'`` (negative) or ``'either'`` (two
+        sides, so the bound is for ``|mean| / sd`` at twice the tail). Features move
+        together, so Bonferroni is conservative here.
+
+        >>> from learny.tracing.difficulty import Estimate
+        >>> fd = FeatureDifficulty(('a', 'b'), (0, 0), (1, 1), (0.0, 3.0, 0.1),
+        ...                        ((1, 0, 0), (0, 1, 0), (0, 0, 1)), 0.1)
+        >>> sorted(fd.credible().weights)
+        ['a']
+        >>> fd.credible(direction='easier').reason
+        'no weight clears z = 1.41 (2 features tested, direction easier)'
+        """
+        if direction not in ("harder", "easier", "either"):
+            raise ValueError(f"direction must be 'harder', 'easier' or 'either', got {direction!r}")
+        if multiplicity not in ("bonferroni", "none"):
+            raise ValueError(f"multiplicity must be 'bonferroni' or 'none', got {multiplicity!r}")
+        if not credible_below >= 0:
+            raise ValueError(f"credible_below must be >= 0, got {credible_below!r}")
+        k = len(self.names)
+        z = credible_below if multiplicity == "none" else _bonferroni_z(credible_below, k)
+        if direction == "either":  # two-sided: the same family-wise level over twice the tests
+            z = credible_below if multiplicity == "none" else _bonferroni_z(credible_below, 2 * k)
+        sign = {"harder": 1.0, "easier": -1.0, "either": 0.0}[direction]
+
+        def stat(e: Estimate) -> float:
+            if e.sd <= 0:
+                return math.inf if e.mean != 0 else 0.0
+            return (abs(e.mean) if sign == 0 else sign * e.mean) / e.sd
+
+        found = {n: e for n, e in self.weights().items() if stat(e) >= z}
+        found = dict(sorted(found.items(), key=lambda kv: -stat(kv[1])))
+        reason = "" if found else (
+            f"no weight clears z = {z:.2f} ({k} feature{'s' * (k != 1)} tested, "
+            f"direction {direction})"
+        )
+        return Credible(found, z, reason)
 
     def attempt_weights(self) -> dict[str, Estimate]:
         """Each per-attempt feature's weight, as :meth:`weights` reports the item ones."""
