@@ -35,6 +35,10 @@ classifiers = [
 ]
 dependencies = []
 
+[project.optional-dependencies]
+# curriculum.best_subset_ilp (exact set-union knapsack via HiGHS)
+ilp = ["scipy"]
+
 [project.urls]
 Homepage = "https://github.com/thorwhalen/learny"
 Repository = "https://github.com/thorwhalen/learny"

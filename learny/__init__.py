@@ -16,6 +16,11 @@ Sub-packages
     weakest-label strategies, and distractors drawn from what the learner
     confuses. Start with :func:`~learny.scheduling.make_strategy`.
 
+``learny.curriculum``
+    Which symbols to teach, and in what order, against a lexicon of the things they
+    spell (a writing system's letters against its words): costs, weights, vetoes and
+    search are keywords. Start with :func:`~learny.curriculum.beam_sequence`.
+
 The 11+ vocabulary games that used to live here (word lists, game parameters
 and a quiz front-end) are plain data and a web app, not Python API. They are
 kept in the repository under ``games/``, outside this package, so they are not
