@@ -41,6 +41,7 @@ vocabulary games that used to live in the package are now plain data/a web app u
   from `meta['chosen']`, discounted by `credit_of`), `merge_similarity`,
   `pick_distractors`. Baselines (uniform_random, leitner, sm2) default to
   `learner_confusions=False`, as in kodokan.
+- `curriculum.py` — which symbols to teach and in what order against a lexicon (supermodular: an item counts when all its symbols are known): `Lexicon`, `Costs`/`DerivedFormCosts`, `beam_sequence` (default `search`), `best_subset_ilp` (optional scipy), `coverage_curve`. From the syllabary-songs analysis (#21).
 - `_sampling.py` — shared `days_since`, `weighted_sample`. Tests: `learny/tests/`.
 
 ## Tests & lint (verified)

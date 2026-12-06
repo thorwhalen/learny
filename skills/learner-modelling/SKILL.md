@@ -31,6 +31,7 @@ Each response updates a Gaussian posterior over the student's ability: one globa
 | Ordered scores (1–5 stars, partial credit) | `PartialCreditEstimator()` as `estimator=`; per-item spreads from a population: `fit_item_spreads` |
 | Choose between estimators or settings from your own log | `compare_estimators(log, items=, candidates={...})` |
 | Which item next, and which wrong options beside it | `learny.scheduling.make_strategy(key)` (`confusion_weighted` default, `leitner`, `sm2`, `fsrs_lite`, `weakest`, `uniform_random`), `.next_selection(responses, candidates=...)` |
+| Which symbols to teach, in what order, against a lexicon (letters vs the words they spell) | `learny.curriculum`: `Lexicon(items, weights)`, `beam_sequence(lex, steps=, budget=, costs=, forbid=)` for a nested order, `best_subset_ilp(lex, budget=)` (needs scipy) for the best set, `coverage_curve` to compare against `order_baseline` |
 | Items tagged on many facets at once | `restrict_labels(items, keep=...)`: model one facet at a time |
 | Blanks at the end of a paper (the clock) versus blanks mid-paper (a choice) | `mark_not_reached(responses)` |
 
