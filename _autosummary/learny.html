@@ -53,7 +53,7 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="learny.distractors" href="learny.distractors.html" />
+    <link rel="next" title="learny.curriculum" href="learny.curriculum.html" />
     <link rel="prev" title="API reference" href="../api.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
@@ -320,6 +320,7 @@
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active has-children"><a aria-current="page" class="current reference internal" href="#">learny</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="learny.curriculum.html">learny.curriculum</a></li>
 <li class="toctree-l2"><a class="reference internal" href="learny.distractors.html">learny.distractors</a></li>
 <li class="toctree-l2"><a class="reference internal" href="learny.scheduling.html">learny.scheduling</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="learny.tracing.html">learny.tracing</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -409,6 +410,10 @@ same response log: Leitner, SM-2, FSRS-lite, confusion-weighted and
 weakest-label strategies, and distractors drawn from what the learner
 confuses. Start with <a class="reference internal" href="learny.scheduling.html#learny.scheduling.make_strategy" title="learny.scheduling.make_strategy"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_strategy()</span></code></a>.</p>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">learny.curriculum</span></code></dt><dd><p>Which symbols to teach, and in what order, against a lexicon of the things they
+spell (a writing system’s letters against its words): costs, weights, vetoes and
+search are keywords. Start with <a class="reference internal" href="learny.curriculum.html#learny.curriculum.beam_sequence" title="learny.curriculum.beam_sequence"><code class="xref py py-func docutils literal notranslate"><span class="pre">beam_sequence()</span></code></a>.</p>
+</dd>
 </dl>
 <p>The 11+ vocabulary games that used to live here (word lists, game parameters
 and a quiz front-end) are plain data and a web app, not Python API. They are
@@ -428,13 +433,16 @@ sub-package (the other two are modules):</p>
 <p class="rubric">Modules</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="learny.distractors.html#module-learny.distractors" title="learny.distractors"><code class="xref py py-obj docutils literal notranslate"><span class="pre">distractors</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="learny.curriculum.html#module-learny.curriculum" title="learny.curriculum"><code class="xref py py-obj docutils literal notranslate"><span class="pre">curriculum</span></code></a></p></td>
+<td><p>Which symbols to teach, and in what order, against a lexicon of things they spell.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="learny.distractors.html#module-learny.distractors" title="learny.distractors"><code class="xref py py-obj docutils literal notranslate"><span class="pre">distractors</span></code></a></p></td>
 <td><p>Which wrong options to show beside the right one, from what the learner confuses.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="learny.scheduling.html#module-learny.scheduling" title="learny.scheduling"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scheduling</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="learny.scheduling.html#module-learny.scheduling" title="learny.scheduling"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scheduling</span></code></a></p></td>
 <td><p>Which item to ask next, and which options to show with it, from the response log.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="learny.tracing.html#module-learny.tracing" title="learny.tracing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tracing</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="learny.tracing.html#module-learny.tracing" title="learny.tracing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tracing</span></code></a></p></td>
 <td><p>Learner modelling: what a student knows, estimated from what they have answered.</p></td>
 </tr>
 </tbody>
@@ -462,11 +470,11 @@ sub-package (the other two are modules):</p>
       </div>
     </a>
     <a class="right-next"
-       href="learny.distractors.html"
+       href="learny.curriculum.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">learny.distractors</p>
+        <p class="prev-next-title">learny.curriculum</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

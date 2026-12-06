@@ -1,0 +1,28 @@
+learny.curriculum
+=================
+
+.. automodule:: learny.curriculum
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      beam_sequence
+      best_subset_ilp
+      chunk_cost
+      coverage_curve
+      missing_chunks
+      order_baseline
+      zipf_weights
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      CostModel
+      Costs
+      DerivedFormCosts
+      Lexicon
+      Plan
+   
